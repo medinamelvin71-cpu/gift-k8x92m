@@ -1155,5 +1155,251 @@
       });
     })();
   </script>
+<!-- Brianna keepsake upgrade: paste this whole block just above </body> -->
+<style>
+  /* Gift: reveal, then keep floating; hover lift now works */
+  #gift-btn.gift-stage-visible {
+    animation: giftRevealIn .7s cubic-bezier(.22,1,.36,1) backwards,
+               giftFloat 3.6s ease-in-out .7s infinite;
+  }
+  #gift-btn:hover { scale: 1.04; }
+
+  /* Tidy up once the tree is finished */
+  #tree-vignette.tree-complete ~ #ornament-tray { display: none; }
+
+  /* Easier to read, easier to tap, visible keyboard focus */
+  .text-champagne-500 { color: #86631f !important; }
+  #close-modal-btn { width: 48px; height: 48px; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid #5b3688 !important;
+    outline-offset: 2px;
+  }
+
+  /* Calmer version for people who turn off motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+    #magic-canvas, .confetti-piece { display: none !important; }
+  }
+</style>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const modal = $('reveal-modal'), gift = $('gift-btn'), close = $('close-modal-btn');
+  const list = $('checklist-container'), form = $('custom-goal-form'), input = $('custom-goal-input');
+  const KEY = 'brianna-goals';
+  const items = () => [...list.querySelectorAll('.checklist-item')];
+  const checked = (el) => el.classList.contains('is-checked');
+  const sync = () => items().forEach((el) => el.setAttribute('aria-pressed', checked(el)));
+
+  /* Remember her goals and check marks on this device */
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY)) || [];
+    saved.forEach((goal) => {
+      let el = items().find((i) => i.textContent.trim() === goal.text);
+      if (!el) {
+        input.value = goal.text;
+        form.requestSubmit();
+        el = items().pop();
+      }
+      if (goal.done && !checked(el)) el.click();
+    });
+    document.querySelectorAll('.confetti-piece').forEach((p) => p.remove());
+  } catch (e) {}
+  sync();
+
+  function save() {
+    sync();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(
+        items().map((el) => ({ text: el.textContent.trim(), done: checked(el) }))
+      ));
+    } catch (e) {}
+  }
+  list.addEventListener('click', save);
+  form.addEventListener('submit', save);
+
+  /* Letter opens at the top and takes keyboard focus */
+  let wasOpen = false;
+  new MutationObserver(() => {
+    const open = !modal.classList.contains('modal-hidden');
+    if (open === wasOpen) return;
+    wasOpen = open;
+    if (open) {
+      modal.querySelector('.folio-card').scrollTop = 0;
+      close.focus({ preventScroll: true });
+    } else {
+      gift.focus({ preventScroll: true });
+    }
+  }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+  /* Escape closes; Tab stays inside the letter */
+  document.addEventListener('keydown', (e) => {
+    if (!wasOpen) return;
+    if (e.key === 'Escape') return close.click();
+    if (e.key !== 'Tab') return;
+    const f = [...modal.querySelectorAll('button, input')].filter((el) => el.offsetParent);
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  /* Bring the gift into view on small phones */
+  let shown = false;
+  new MutationObserver(() => {
+    const now = gift.classList.contains('gift-stage-visible');
+    if (now && !shown) setTimeout(() => gift.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 750);
+    shown = now;
+  }).observe(gift, { attributes: true, attributeFilter: ['class'] });
+
+  /* Replay starts on the letter again */
+  $('rewrap-btn').addEventListener('click', () => document.querySelector('[data-tab="note"]').click());
+})();
+</script>
+<style id="noche-theme">
+body{background:radial-gradient(ellipse 90% 60% at 50% 38%,#4a2b73 0%,transparent 70%),linear-gradient(180deg,#0f0820,#241240 60%,#38205c)!important;background-attachment:fixed!important;color:#f6efe0}
+.bokeh-orb{opacity:.12!important}
+#scene-view>header p{display:none}
+#scene-view h1{font-size:clamp(4rem,19vw,6rem);background:linear-gradient(135deg,#fff3cf,#e5c784 45%,#c9a24d 70%,#fff0c4);-webkit-background-clip:text;background-clip:text;padding:.1em .15em;filter:drop-shadow(0 0 18px rgba(232,200,120,.35))}
+#tree-vignette{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(151,108,219,.2));border:1px solid rgba(229,199,132,.55);box-shadow:inset 0 0 0 7px rgba(255,255,255,.03),inset 0 0 0 8px rgba(229,199,132,.25),0 30px 90px rgba(0,0,0,.45),0 0 70px rgba(151,108,219,.25)}
+#christmas-tree-svg{filter:drop-shadow(0 0 22px rgba(203,180,236,.35))}
+.tree-lights{opacity:.45}
+.tree-complete .tree-lights{opacity:1;filter:drop-shadow(0 0 5px #ffe4a0)}
+.ornament-slot.placed .ornament-piece{filter:drop-shadow(0 0 5px rgba(255,226,150,.9))}
+#tree-progress-count,#scene-hint span{color:#f1dfb6!important}
+#scene-hint{color:#e8def6!important;text-transform:none;letter-spacing:.02em;font:italic 500 1.2rem 'Cormorant Garamond',serif;justify-content:center}
+#ornament-tray .tray-swatch{background:rgba(255,255,255,.08);border-color:rgba(229,199,132,.6)}
+#ornament-tray .tray-swatch.is-placed{background:linear-gradient(135deg,#8b6bb8,#c9a24d)}
+#reveal-modal{background:rgba(10,5,22,.78)}
+#reveal-modal .folio-card{background:#fbf6ea;border-radius:10px;border-color:#c9a24d;box-shadow:0 40px 100px rgba(0,0,0,.6),inset 0 0 0 6px #fbf6ea,inset 0 0 0 7px rgba(201,162,77,.6)}
+#reveal-modal header p{display:none}
+#panel-note article{background:none;border:0;box-shadow:none;padding:.5rem .25rem}
+#panel-note article div p{font:500 1.25rem/1.7 'Cormorant Garamond',serif;color:#2d1948}
+#panel-note article>p{font:400 2.6rem 'Pinyon Script',cursive}
+#reveal-modal nav{background:none;border:0;border-bottom:1px solid #e5d3a8;border-radius:0}
+#reveal-modal .tab-btn{border-radius:0;box-shadow:none;background:none}
+#reveal-modal .tab-btn[aria-selected="true"]{box-shadow:inset 0 -2px 0 #9f7529}
+</style>
+<style id="wishes-piano">
+#wish{min-height:3.2em;margin-top:.5rem;font:italic 600 1.25rem/1.3 'Cormorant Garamond',serif}
+#piano{display:flex;gap:4px;width:100%;max-width:348px;margin-top:.5rem}
+#piano button{flex:1;height:96px;background:#fffaf0;border:1px solid #c9a24d;border-radius:0 0 8px 8px;touch-action:manipulation}
+#piano button:active,#piano button.on{background:#e8def6}
+</style>
+<script>
+(function(){
+  /* Cambia aquí tus seis deseos, en el orden de los adornos */
+  const wishes=[
+    'May every song you play feel like home.',
+    'May every goal you chase find the net.',
+    'May you become the dentist you dream of being.',
+    'May you always have peace, even on busy days.',
+    'May the right doors open at the right time.',
+    'May you never forget how far you can go.'];
+  const scene=document.getElementById('scene-view');
+  scene.insertAdjacentHTML('beforeend','<p id="wish" aria-live="polite"></p><div id="piano" aria-label="Piano"></div>');
+  const wish=document.getElementById('wish'), piano=document.getElementById('piano');
+  const freq=[261.63,293.66,329.63,349.23,392,440,493.88,523.25];
+  let ac;
+  function note(i,delay=0){
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume();
+    const t=ac.currentTime+delay;
+    [[1,.22],[2,.07],[3,.03]].forEach(([h,v])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='sine';o.frequency.value=freq[i]*h;
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);
+      g.gain.exponentialRampToValueAtTime(.0001,t+1.2);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3);
+    });
+  }
+  freq.forEach((f,i)=>{
+    const k=document.createElement('button');k.type='button';k.setAttribute('aria-label','Key '+(i+1));
+    k.addEventListener('pointerdown',()=>note(i));
+    k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')note(i)});
+    piano.appendChild(k);
+  });
+
+  const slots=[...document.querySelectorAll('.ornament-slot')];
+  document.addEventListener('click',e=>{
+    const s=e.target.closest('.ornament-slot,.tray-swatch'); if(!s)return;
+    const i=Number(s.dataset.slot??s.dataset.tray);
+    if(slots[i].classList.contains('placed'))return;
+    wish.textContent=wishes[i];
+    note(i);
+  },true);
+  document.getElementById('rewrap-btn').addEventListener('click',()=>wish.textContent='');
+
+})();
+</script>
+<style id="copos">
+.copo{position:fixed;z-index:90;pointer-events:none;color:#fff;text-shadow:0 0 8px #e5c784,0 0 3px #9f7529;animation:caer var(--d) ease-out forwards}
+@keyframes caer{
+0%{opacity:0;transform:translate(0,0) scale(.2)}
+15%{opacity:1}
+45%{transform:translate(var(--x),var(--y)) scale(1.2) rotate(140deg)}
+100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 180px)) scale(.7) rotate(320deg)}}
+</style>
+<script>
+(function(){
+  const slots=[...document.querySelectorAll('.ornament-slot')];
+  function burst(x,y,n,spread){
+    for(let i=0;i<n;i++){
+      const s=document.createElement('span');
+      s.className='copo';s.setAttribute('aria-hidden','true');
+      s.textContent=['❄','✦','✧','❅','★'][i%5];
+      const a=Math.random()*Math.PI*2,r=Math.random()*spread+30;
+      s.style.cssText=`left:${x}px;top:${y}px;font-size:${12+Math.random()*16}px;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-40}px;--d:${1.4+Math.random()}s`;
+      document.body.appendChild(s);setTimeout(()=>s.remove(),2500);
+    }
+  }
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('.ornament-slot,.tray-swatch'); if(!t)return;
+    const slot=slots[Number(t.dataset.slot??t.dataset.tray)];
+    if(slot.classList.contains('placed'))return;
+    const last=slots.filter(s=>s.classList.contains('placed')).length===5;
+    const b=slot.getBoundingClientRect();
+    burst(b.left+b.width/2,b.top+b.height/2,18,110);
+    if(navigator.vibrate)navigator.vibrate(30);
+    if(last)for(let i=0;i<6;i++)setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight*.5,14,130),i*220);
+  },true);
+})();
+</script>
+<script id="carta-2027">
+(function(){
+  const art=document.querySelector('#panel-note article');
+  art.querySelector('div').innerHTML=[
+    "I hope you’re doing great today. I hope you’re getting to enjoy some wonderful time with your family during these holidays, relaxing, and making some really good memories. This time of year goes by so fast, so I hope you get a chance to slow down and just enjoy the moment.",
+    "I just wanted to take a minute to say that I'm really glad to have you in my life. You’re genuinely a great person to have around, and I always appreciate our conversations and the energy you bring. Even when things get busy, it's always nice knowing you're there.",
+    "As we head into the new year, I really hope all of your 2027 goals come true and that everything you set your mind to works out the way you want it to. Whether it’s school, personal projects, or just the little things you’ve been looking forward to, you deserve all the good things and success coming your way. I’ll always be cheering you on.",
+    "Wishing you the best holidays and an amazing start to 2027!"
+  ].map(t=>'<p>'+t+'</p>').join('');
+  const sign=art.lastElementChild.firstElementChild;
+  sign.children[0].textContent='Best,';
+  sign.children[1].textContent='Melvin';
+})();
+</script>
+<style id="entrada">
+#entry{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#1c102b;border:0;width:100%;color:#f6efe0;font:italic 600 1.8rem 'Cormorant Garamond',serif}
+</style>
+<audio id="bg" src="musica.mp3" loop preload="auto"></audio>
+<script>
+(function(){
+  const audio=document.getElementById('bg');
+  const b=document.createElement('button');
+  b.id='entry';b.type='button';b.textContent='For Brianna · tap to open ✦';
+  document.body.appendChild(b);
+  b.addEventListener('click',()=>{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ac=new AC(), gain=ac.createGain();
+    gain.gain.value=0.2; /* volumen: 0.1 más bajo, 0.4 más alto */
+    ac.createMediaElementSource(audio).connect(gain).connect(ac.destination);
+    ac.resume();audio.play().catch(()=>{});
+    b.remove();
+  },{once:true});
+})();
+</script>
 </body>
 </html>
