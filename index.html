@@ -1395,7 +1395,7 @@ body{background:radial-gradient(ellipse 90% 60% at 50% 38%,#4a2b73 0%,transparen
     const AC=window.AudioContext||window.webkitAudioContext;
     const ac=new AC(), gain=ac.createGain();
     gain.gain.value=0.2; /* volumen: 0.1 más bajo, 0.4 más alto */
-    audio.volume=0.2;
+    ac.createMediaElementSource(audio).connect(gain).connect(ac.destination);
     ac.resume();audio.play().catch(()=>{});
     b.remove();
   },{once:true});
